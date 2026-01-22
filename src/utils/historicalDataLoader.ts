@@ -49,10 +49,12 @@ function parseERCOTCSV(text: string): HistoricalPricePoint[] {
   const dataPoints: HistoricalPricePoint[] = [];
 
   // Find column indices from header rows
-  // Row 1: DateTime, TimeZone, Date, HourEnding, etc.
-  // Row 2: Column names for data columns
+  // CSV format: RowNum, RowType (H1/H2/D), DateTime, TimeZone, Date, HourEnding, ...data columns...
+  // Row 1 (H1): Header names for first group of columns
+  // Row 2 (H2): Header names for data columns
+  // Row 3+ (D): Data rows
 
-  let columnMap: Record<string, number> = {};
+  const columnMap: Record<string, number> = {};
 
   // Parse header structure (rows 1-2)
   if (lines.length < 3) return dataPoints;
@@ -61,6 +63,7 @@ function parseERCOTCSV(text: string): HistoricalPricePoint[] {
   const header2 = parseCSVLine(lines[1]);
 
   // Map columns based on the two header rows
+  // Note: First two columns are row number and row type marker
   for (let i = 0; i < Math.max(header1.length, header2.length); i++) {
     const h1 = header1[i]?.trim().replace(/"/g, '') || '';
     const h2 = header2[i]?.trim().replace(/"/g, '') || '';
@@ -86,9 +89,13 @@ function parseERCOTCSV(text: string): HistoricalPricePoint[] {
   // Parse data rows (starting from row 3)
   for (let i = 2; i < lines.length; i++) {
     const line = lines[i].trim();
-    if (!line || !line.startsWith('"D"')) continue; // Skip non-data rows
+    if (!line) continue;
 
     const values = parseCSVLine(line);
+
+    // Check if this is a data row - the second column should be "D"
+    const rowType = values[1]?.replace(/"/g, '').trim();
+    if (rowType !== 'D') continue;
 
     try {
       const dateTimeStr = values[columnMap['DateTime']]?.replace(/"/g, '').trim();
