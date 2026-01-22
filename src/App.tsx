@@ -441,9 +441,6 @@ function App() {
       <header className="app-header">
         <div className="header-main">
           <h1>ERCOT Merchant BESS Optimizer</h1>
-          <p className="app-subtitle">
-            Research-Grounded Executive Education Tool | Vendor-Neutral
-          </p>
         </div>
         <div className="header-status">
           <HistoricalDataStatus dataState={historicalData} onRetry={retryHistoricalLoad} />
