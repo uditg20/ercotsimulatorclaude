@@ -1,10 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { SCENARIO_PRESETS } from '../../utils/scenarioPresets';
-import { ScenarioPreset } from '../../types';
+import { ScenarioPresetExtended } from '../../types';
 
 interface ScenarioPresetsProps {
-  onSelectScenario: (scenario: ScenarioPreset) => void;
+  onSelectScenario: (scenario: ScenarioPresetExtended) => void;
 }
 
 export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({ onSelectScenario }) => {
@@ -60,6 +60,14 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({ onSelectScenar
 
             <div className="scenario-rationale">
               <p>{scenario.rationale}</p>
+            </div>
+
+            <div className="scenario-risk-posture">
+              <span className="posture-label">Recommended:</span>
+              <div className="posture-value">
+                <span className="posture-profile">{scenario.recommendedProfile}</span>
+                <span className="posture-rung">Rung {scenario.recommendedRung}</span>
+              </div>
             </div>
           </motion.button>
         ))}
